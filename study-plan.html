@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IB Exam Countdown Planner</title>
+<style>
+  :root {
+    --bg: #0d1024;
+    --panel: rgba(23, 27, 56, .93);
+    --accent: #7c5cff;
+    --accent2: #22d3ee;
+    --success: #34d399;
+    --warn: #fbbf24;
+    --danger: #fb7185;
+    --text: #eef1ff;
+    --muted: #a5adcf;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 8% 8%, rgba(124,92,255,.30), transparent 45%),
+      radial-gradient(circle at 92% 18%, rgba(34,211,238,.22), transparent 45%),
+      radial-gradient(circle at 50% 100%, rgba(52,211,153,.14), transparent 45%),
+      var(--bg);
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 1200px;
+    margin: auto;
+    padding: 28px 18px 70px;
+  }
+
+  header { text-align: center; margin-bottom: 24px; }
+
+  .badge {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(124,92,255,.18);
+    border: 1px solid rgba(124,92,255,.45);
+    color: #c9bcff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 14px 0 8px;
+    font-size: clamp(30px, 5vw, 48px);
+    line-height: 1.1;
+  }
+
+  .gradient {
+    background: linear-gradient(90deg, #a78bfa, #22d3ee, #34d399);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    max-width: 780px;
+    margin: auto;
+    font-size: 15px;
+  }
+
+  .exam-banner {
+    margin: 22px auto 0;
+    max-width: 920px;
+    padding: 16px 18px;
+    border-radius: 20px;
+    background: linear-gradient(90deg, rgba(251,113,133,.18), rgba(251,191,36,.14));
+    border: 1px solid rgba(251,113,133,.35);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin: 26px 0;
+  }
+
+  .stat {
+    background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.02));
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 20px;
+    padding: 17px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.22);
+    transition: .2s;
+  }
+
+  .stat:hover {
+    transform: translateY(-4px);
+    border-color: rgba(124,92,255,.55);
+  }
+
+  .stat h3 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  .stat strong { font-size: 28px; }
+
+  .progress-track {
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.12);
+    overflow: hidden;
+    margin-top: 12px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width .45s ease;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 18px;
+  }
+
+  @media (max-width: 950px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.25);
+  }
+
+  .card h2 { margin: 0 0 4px; font-size: 20px; }
+  .card p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+
+  .day-tabs {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .tab {
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.05);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+  }
+
+  .tab:hover { transform: translateY(-2px); }
+
+  .tab.active {
+    background: linear-gradient(90deg, var(--accent), #5b8def);
+    border-color: transparent;
+    box-shadow: 0 8px 20px rgba(124,92,255,.35);
+  }
+
+  .tab.exam {
+    border-color: rgba(251,113,133,.55);
+    background: rgba(251,113,133,.13);
+    color: #fecdd3;
+  }
+
+  .tab.exam.active {
+    background: linear-gradient(90deg, #fb7185, #f59e0b);
+    color: #1b1030;
+  }
+
+  .exam-note {
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(251,113,133,.12);
+    border: 1px solid rgba(251,113,133,.35);
+    font-size: 14px;
+  }
+
+  .task {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px;
+    border-radius: 15px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.08);
+    margin-bottom: 10px;
+    transition: .2s;
+  }
+
+  .task:hover {
+    background: rgba(124,92,255,.10);
+    border-color: rgba(124,92,255,.35);
+  }
+
+  .task.done {
+    opacity: .68;
+    background: rgba(52,211,153,.10);
+    border-color: rgba(52,211,153,.35);
+  }
+
+  .task input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--success);
+    cursor: pointer;
+    margin-top: 2px;
+  }
+
+  .task span { font-size: 15px; line-height: 1.45; }
+  .task small { display: block; color: var(--muted); margin-top: 3px; }
+
+  .subject-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    margin-top: 6px;
+  }
+
+  .maa { background: rgba(124,92,255,.20); color: #c4b5fd; }
+  .physics { background: rgba(34,211,238,.18); color: #67e8f9; }
+  .english { background: rgba(251,191,36,.18); color: #fcd34d; }
+  .business { background: rgba(52,211,153,.18); color: #6ee7b7; }
+  .mongolian { background: rgba(251,113,133,.18); color: #fda4af; }
+  .cs { background: rgba(96,165,250,.20); color: #93c5fd; }
+  .rest { background: rgba(255,255,255,.12); color: #e2e8f0; }
+  .all { background: rgba(167,139,250,.20); color: #ddd6fe; }
+
+  .timer-panel {
+    padding: 18px;
+    border-radius: 18px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.10);
+    margin-bottom: 18px;
+    text-align: center;
+  }
+
+  #timerDisplay {
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: 2px;
+  }
+
+  .timer-label {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  .timer-buttons, .sound-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  button {
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 700;
+    border-radius: 999px;
+    transition: .2s;
+  }
+
+  .mini {
+    padding: 8px 13px;
+    background: rgba(255,255,255,.08);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,.15);
+    font-size: 12px;
+  }
+
+  .mini:hover {
+    transform: translateY(-2px);
+    border-color: rgba(124,92,255,.55);
+  }
+
+  .mini.active {
+    background: linear-gradient(90deg, var(--accent), #5b8def);
+    border-color: transparent;
+    color: white;
+  }
+
+  .primary {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(90deg, var(--accent), #5b8def);
+    color: white;
+    box-shadow: 0 10px 25px rgba(124,92,255,.35);
+  }
+
+  .primary:hover { transform: translateY(-2px); }
+
+  .form-row {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.15);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+  select {
+  color: #eef1ff;
+  background-color: #1f2450;
+}
+
+select option {
+  color: #eef1ff;
+  background-color: #1f2450;
+}
+
+select:focus,
+select:hover {
+  color: #eef1ff;
+  background-color: #1f2450;
+}
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,92,255,.18);
+  }
+
+  .log-item {
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.09);
+    margin-bottom: 9px;
+    font-size: 14px;
+  }
+
+  .log-item strong { color: #c4b5fd; }
+
+  .empty {
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+    padding: 18px;
+    border: 1px dashed rgba(255,255,255,.18);
+    border-radius: 14px;
+  }
+
+  .tip {
+    margin-top: 18px;
+    padding: 15px;
+    border-radius: 18px;
+    background: linear-gradient(90deg, rgba(124,92,255,.18), rgba(34,211,238,.12));
+    border: 1px solid rgba(124,92,255,.30);
+    font-size: 14px;
+  }
+
+  footer {
+    margin-top: 28px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="badge">IB Diploma • December Exam Plan</div>
+    <h1>Your <span class="gradient">Paper 1 & Paper 2 Countdown</span></h1>
+    <p class="subtitle">
+      Business SL, MAA HL, Physics HL, Mongolian A Literature, English B HL, and Computer Science SL.
+      Your progress is saved automatically in this browser.
+    </p>
+
+    <div class="exam-banner">
+      <strong>Paper 1:</strong> Dec 9 — Computer Science, Mongolian A Literature, Business Management • Dec 10 — MAA HL, English B • Dec 11 — Physics.<br>
+      <strong>Paper 2:</strong> Dec 14 — English B, MAA HL • Dec 15 — Physics • Dec 16 — Business Management • Dec 17 — Mongolian A Literature, Computer Science.
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat">
+      <h3>Tasks completed</h3>
+      <strong id="completedCount">0</strong>
+      <div class="progress-track"><div class="progress-fill" id="overallBar"></div></div>
+    </div>
+    <div class="stat">
+      <h3>Today’s progress</h3>
+      <strong id="todayCount">0 / 0</strong>
+      <div class="progress-track"><div class="progress-fill" id="todayBar"></div></div>
+    </div>
+    <div class="stat">
+      <h3>Focus streak</h3>
+      <strong id="streak">0 days</strong>
+      <div class="progress-track"><div class="progress-fill" id="streakBar"></div></div>
+    </div>
+    <div class="stat">
+      <h3>Error-log entries</h3>
+      <strong id="logCount">0</strong>
+      <div class="progress-track"><div class="progress-fill" id="logBar"></div></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Study schedule</h2>
+      <p>Before the test week: 2 hours on weekdays and 7–8 hours on weekends. During the test week: study for up to 5 hours after class, except December 10.</p>
+
+      <div class="day-tabs" id="dayTabs"></div>
+      <div id="examNote"></div>
+      <div id="taskList"></div>
+
+      <div class="tip">
+        <strong>Exam-week rule:</strong> after each exam day, prioritize the next day’s papers first. Use active recall, timed questions, and error review—not passive rereading.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Pomodoro focus timer</h2>
+      <p>Choose a focus length. When it ends, the timer automatically switches to the matching break.</p>
+
+      <div class="timer-panel">
+        <div id="timerDisplay">50:00</div>
+        <div class="timer-label" id="timerLabel">Focus session</div>
+
+        <div class="timer-buttons">
+          <button class="mini mode active" data-focus="50" data-break="10" onclick="setMode(50,10,this)">50 / 10</button>
+          <button class="mini mode" data-focus="25" data-break="5" onclick="setMode(25,5,this)">25 / 5</button>
+          <button class="mini mode" data-focus="75" data-break="15" onclick="setMode(75,15,this)">75 / 15</button>
+          <button class="mini mode" data-focus="90" data-break="20" onclick="setMode(90,20,this)">90 / 20</button>
+        </div>
+
+        <div class="timer-buttons">
+          <button class="mini" onclick="startTimer()">Start</button>
+          <button class="mini" onclick="pauseTimer()">Pause</button>
+          <button class="mini" onclick="resetTimer()">Reset</button>
+        </div>
+      </div>
+
+      <h2>Ambient focus sound</h2>
+      <p>Play generated brown noise to reduce distractions. No external music files are needed.</p>
+
+      <div class="timer-panel">
+        <div class="sound-buttons">
+          <button class="mini" id="brownButton" onclick="toggleBrownNoise()">Play brown noise</button>
+          <button class="mini" onclick="stopSound()">Stop</button>
+        </div>
+        <div style="margin-top:14px;">
+          <label style="font-size:13px;color:var(--muted);">Volume</label>
+          <input type="range" id="volume" min="0" max="100" value="35" oninput="changeVolume(this.value)">
+        </div>
+      </div>
+
+      <h2 style="margin-top:20px;">Error log</h2>
+      <p>Record every question you get wrong, especially after timed practice.</p>
+
+      <div class="form-row">
+        <select id="subject">
+          <option value="MAA HL">MAA HL</option>
+          <option value="Physics HL">Physics HL</option>
+          <option value="English B HL">English B HL</option>
+          <option value="Business SL">Business SL</option>
+          <option value="Mongolian A Literature">Mongolian A Literature</option>
+          <option value="Computer Science SL">Computer Science SL</option>
+        </select>
+        <input id="topic" placeholder="Topic, e.g. calculus / circular motion">
+      </div>
+
+      <textarea id="mistake" rows="3" placeholder="What did I get wrong, and what is the correct method?"></textarea>
+
+      <button class="primary" onclick="addError()" style="margin-top:10px;">Add error</button>
+
+      <div id="errorLog" style="margin-top:16px;"></div>
+      <button class="mini" onclick="clearLog()" style="margin-top:10px;">Clear error log</button>
+    </section>
+  </div>
+
+  <footer>
+    Focus on the next exam first. After each paper, do a short review, then shift fully to the following subject.
+  </footer>
+</div>
+
+<script>
+const plan = {
+  "Wed, Dec 2": [
+    ["MAA HL", "Paper 1-style questions — 50 min", "Complete every question with full working."],
+    ["Physics HL", "One topic + 8–10 practice questions — 50 min", "State the principle, equation, substitution, and units."]
+  ],
+  "Thu, Dec 3": [
+    ["English B HL", "Paper 1 planning + 30-min timed writing — 50 min", "Check text type, audience, tone, and organisation."],
+    ["Business SL", "One case study using command terms — 50 min", "Apply every point directly to the stimulus."]
+  ],
+  "Fri, Dec 4": [
+    ["Mongolian A Literature", "Close analysis of one extract — 50 min", "Build a reusable essay-plan template."],
+    ["Computer Science SL", "Paper 1 concepts + case study — 50 min", "Create a one-page theory and command-term sheet."]
+  ],
+  "Sat, Dec 5": [
+    ["MAA HL", "Timed Paper 1 section — 90 min", "No notes during the timed section."],
+    ["Physics HL", "Timed question set — 90 min", "Mark harshly and log every lost mark."],
+    ["English B HL", "Paper 1 timed writing — 75 min", "Plan for 5 minutes, write for 40, then improve it."],
+    ["Business SL", "Timed structured response — 75 min", "Use command terms and apply theory to the case."],
+    ["Mongolian A Literature", "Extract analysis + essay plan — 75 min", "Collect quotations, techniques, themes, and analysis."],
+    ["Computer Science SL", "Paper 1 theory + case study — 75 min", "Practise explaining concepts clearly and applying the case study."],
+    ["All subjects", "Error review + redo missed questions — 75 min", "Redo errors from memory."]
+  ],
+  "Sun, Dec 6": [
+    ["MAA HL", "Full Paper 1 simulation — 90 min", "Sit it under exam conditions."],
+    ["Physics HL", "Full Paper 1 simulation — 90 min", "Mark immediately and identify patterns."],
+    ["English B HL", "Paper 1 simulation — 75 min", "Write one complete response under timed conditions."],
+    ["Business SL", "Paper 1 case-study simulation — 75 min", "Complete a full structured response."],
+    ["Mongolian A Literature", "Paper 1 essay simulation — 75 min", "Practise planning and writing a full response."],
+    ["Computer Science SL", "Paper 1 simulation — 75 min", "Practise theory and case-study questions."],
+    ["All subjects", "Final Paper 1 error review — 75 min", "Review formulas, structures, and recurring mistakes."]
+  ],
+  "Mon, Dec 7": [
+    ["MAA HL", "Paper 1 mixed practice — 50 min", "Focus on your weakest topics."],
+    ["Physics HL", "Paper 1 mixed practice — 50 min", "Prioritise questions you previously got wrong."]
+  ],
+  "Tue, Dec 8": [
+    ["Computer Science SL", "Paper 1 final review — 50 min", "Review theory, case study, and common question types."],
+    ["Mongolian A Literature + Business SL", "Paper 1 final review — 50 min", "Review essay plans, command terms, and case-study structures."]
+  ],
+  "Wed, Dec 9": [
+    ["Computer Science SL", "Paper 1 exam", "Good luck—read every question carefully."],
+    ["Mongolian A Literature", "Paper 1 exam", "Plan before writing and use precise textual evidence."],
+    ["Business SL", "Paper 1 exam", "Use command terms and apply answers to the stimulus."],
+    ["MAA HL", "Paper 1 preparation — 100 min", "Do timed questions and review your error log."],
+    ["English B HL", "Paper 1 preparation — 100 min", "Practise planning and one timed writing response."],
+    ["Physics HL", "Light Paper 1 review — 50 min", "Review formulas, definitions, and common question types."]
+  ],
+  "Thu, Dec 10": [
+    ["MAA HL", "Paper 1 exam", "Good luck—show clear working and check units."],
+    ["English B HL", "Paper 1 exam", "Good luck—follow the required text-type conventions."],
+    ["Rest and recovery", "No study session after class — rest", "Sleep, eat well, and briefly review Physics only if it helps you feel calm."]
+  ],
+  "Fri, Dec 11": [
+    ["Physics HL", "Paper 1 exam", "Good luck—read each question twice and manage your time."],
+    ["English B HL", "Paper 2 preparation — 100 min", "Practise listening, reading, and answering under time pressure."],
+    ["MAA HL", "Paper 2 preparation — 100 min", "Do timed multi-step questions and redo past errors."],
+    ["Physics HL", "Paper 2 preparation — 50 min", "Review extended-response structure and key formulas."]
+  ],
+  "Sat, Dec 12": [
+    ["English B HL", "Paper 2 simulation — 100 min", "Practise listening and reading under exam conditions."],
+    ["MAA HL", "Paper 2 simulation — 100 min", "Complete a full timed section without notes."],
+    ["Physics HL", "Paper 2 preparation — 50 min", "Practise explanations, calculations, and command terms."]
+  ],
+  "Sun, Dec 13": [
+    ["Physics HL", "Paper 2 simulation — 100 min", "Sit a full Paper 2-style practice under timed conditions."],
+    ["Business SL", "Paper 2 preparation — 75 min", "Practise case-study analysis and evaluation."],
+    ["Mongolian A Literature", "Paper 2 preparation — 50 min", "Review themes, techniques, quotations, and essay plans."],
+    ["Computer Science SL", "Paper 2 preparation — 50 min", "Practise algorithms, pseudocode, and computational thinking."]
+  ],
+  "Mon, Dec 14": [
+    ["English B HL", "Paper 2 exam", "Good luck—listen actively and manage your reading time."],
+    ["MAA HL", "Paper 2 exam", "Good luck—prioritise questions you can complete accurately."],
+    ["Physics HL", "Paper 2 preparation — 125 min", "Do timed extended questions and review your error log."],
+    ["Business SL", "Paper 2 preparation — 75 min", "Practise applying business tools and theories to cases."]
+  ],
+  "Tue, Dec 15": [
+    ["Physics HL", "Paper 2 exam", "Good luck—state principles clearly and check calculations."],
+    ["Business SL", "Paper 2 preparation — 125 min", "Do a timed case-study response and improve evaluation."],
+    ["Mongolian A Literature", "Paper 2 preparation — 75 min", "Practise comparative and thematic essay planning."],
+    ["Computer Science SL", "Paper 2 preparation — 50 min", "Practise algorithms, pseudocode, and problem-solving."]
+  ],
+  "Wed, Dec 16": [
+    ["Business SL", "Paper 2 exam", "Good luck—link every point directly to the stimulus."],
+    ["Mongolian A Literature", "Paper 2 preparation — 125 min", "Write one timed response and review your essay framework."],
+    ["Computer Science SL", "Paper 2 preparation — 125 min", "Practise algorithm tracing, pseudocode, and coding questions."]
+  ],
+  "Thu, Dec 17": [
+    ["Mongolian A Literature", "Paper 2 exam", "Good luck—use clear analysis and relevant evidence."],
+    ["Computer Science SL", "Paper 2 exam", "Good luck—read requirements carefully and test your logic."],
+    ["Rest and recovery", "Final exams complete — rest and celebrate", "Take a proper break. You have completed your Paper 1 and Paper 2 exams."]
+  ]
+};
+
+const examDays = {
+  "Wed, Dec 9": "Paper 1: Computer Science, Mongolian A Literature, and Business Management.",
+  "Thu, Dec 10": "Paper 1: MAA HL and English B. No after-class study session today.",
+  "Fri, Dec 11": "Paper 1: Physics HL.",
+  "Mon, Dec 14": "Paper 2: English B and MAA HL.",
+  "Tue, Dec 15": "Paper 2: Physics HL.",
+  "Wed, Dec 16": "Paper 2: Business Management.",
+  "Thu, Dec 17": "Paper 2: Mongolian A Literature and Computer Science SL."
+};
+
+const subjectClass = {
+  "MAA HL": "maa",
+  "Physics HL": "physics",
+  "English B HL": "english",
+  "Business SL": "business",
+  "Mongolian A Literature": "mongolian",
+  "Computer Science SL": "cs",
+  "Mongolian A Literature + Business SL": "mongolian",
+  "All subjects": "all",
+  "Rest and recovery": "rest"
+};
+
+let selectedDay = Object.keys(plan)[0];
+let state = JSON.parse(localStorage.getItem("ibExamPlanV2") || "{}");
+state.completed = state.completed || {};
+state.errors = state.errors || [];
+state.streak = state.streak || 0;
+state.lastStudyDate = state.lastStudyDate || null;
+
+function save() {
+  localStorage.setItem("ibExamPlanV2", JSON.stringify(state));
+}
+
+function taskId(day, index) {
+  return day + "|" + index;
+}
+
+function renderTabs() {
+  const tabs = document.getElementById("dayTabs");
+  tabs.innerHTML = "";
+
+  Object.keys(plan).forEach(day => {
+    const button = document.createElement("button");
+    button.className = "tab" + (day === selectedDay ? " active" : "");
+    if (examDays[day]) button.classList.add("exam");
+    button.textContent = day;
+    button.onclick = () => {
+      selectedDay = day;
+      renderTabs();
+      renderTasks();
+    };
+    tabs.appendChild(button);
+  });
+}
+
+function renderTasks() {
+  const note = document.getElementById("examNote");
+  note.innerHTML = examDays[selectedDay]
+    ? `<div class="exam-note"><strong>Exam day:</strong> ${examDays[selectedDay]}</div>`
+    : "";
+
+  const list = document.getElementById("taskList");
+  list.innerHTML = "";
+
+  plan[selectedDay].forEach((task, index) => {
+    const id = taskId(selectedDay, index);
+    const done = !!state.completed[id];
+
+    const row = document.createElement("div");
+    row.className = "task" + (done ? " done" : "");
+
+    row.innerHTML = `
+      <input type="checkbox" ${done ? "checked" : ""} onchange="toggleTask('${id}')">
+      <div>
+        <span>${task[1]}</span>
+        <small>${task[2]}</small>
+        <div><span class="subject-tag ${subjectClass[task[0]]}">${task[0]}</span></div>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+
+  updateStats();
+}
+
+function toggleTask(id) {
+  if (state.completed[id]) {
+    delete state.completed[id];
+  } else {
+    state.completed[id] = true;
+    updateStreak();
+  }
+  save();
+  renderTasks();
+}
+
+function updateStreak() {
+  const today = new Date().toDateString();
+
+  if (state.lastStudyDate !== today) {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    state.streak = state.lastStudyDate === yesterday.toDateString()
+      ? state.streak + 1
+      : 1;
+
+    state.lastStudyDate = today;
+    save();
+  }
+}
+
+function updateStats() {
+  const total = Object.values(plan).reduce((sum, day) => sum + day.length, 0);
+  const completed = Object.keys(state.completed).length;
+  const todayTotal = plan[selectedDay].length;
+
+  let todayDone = 0;
+  plan[selectedDay].forEach((_, index) => {
+    if (state.completed[taskId(selectedDay, index)]) todayDone++;
+  });
+
+  document.getElementById("completedCount").textContent = completed;
+  document.getElementById("overallBar").style.width = (completed / total * 100) + "%";
+
+  document.getElementById("todayCount").textContent = todayDone + " / " + todayTotal;
+  document.getElementById("todayBar").style.width = (todayTotal ? todayDone / todayTotal * 100 : 0) + "%";
+
+  document.getElementById("streak").textContent = state.streak + " days";
+  document.getElementById("streakBar").style.width = Math.min(state.streak * 10, 100) + "%";
+
+  document.getElementById("logCount").textContent = state.errors.length;
+  document.getElementById("logBar").style.width = Math.min(state.errors.length * 5, 100) + "%";
+
+  renderErrors();
+}
+
+function addError() {
+  const subject = document.getElementById("subject").value;
+  const topic = document.getElementById("topic").value.trim();
+  const mistake = document.getElementById("mistake").value.trim();
+
+  if (!topic || !mistake) {
+    alert("Please add both a topic and what you got wrong.");
+    return;
+  }
+
+  state.errors.unshift({
+    subject,
+    topic,
+    mistake,
+    date: new Date().toLocaleDateString()
+  });
+
+  save();
+  document.getElementById("topic").value = "";
+  document.getElementById("mistake").value = "";
+  updateStats();
+}
+
+function renderErrors() {
+  const container = document.getElementById("errorLog");
+  container.innerHTML = "";
+
+  if (!state.errors.length) {
+    container.innerHTML = `<div class="empty">No errors logged yet. Add your first one after practice.</div>`;
+    return;
+  }
+
+  state.errors.forEach(error => {
+    const item = document.createElement("div");
+    item.className = "log-item";
+    item.innerHTML = `
+      <strong>${error.subject}</strong> • ${error.topic}<br>
+      ${error.mistake}<br>
+      <small>${error.date}</small>
+    `;
+    container.appendChild(item);
+  });
+}
+
+function clearLog() {
+  if (confirm("Delete all error-log entries?")) {
+    state.errors = [];
+    save();
+    updateStats();
+  }
+}
+
+let focusMinutes = 50;
+let breakMinutes = 10;
+let seconds = focusMinutes * 60;
+let isBreak = false;
+let timerId = null;
+let countdownStarted = false;
+
+function setMode(focus, breakTime, button) {
+  document.querySelectorAll(".mode").forEach(item => item.classList.remove("active"));
+  button.classList.add("active");
+
+  focusMinutes = focus;
+  breakMinutes = breakTime;
+  isBreak = false;
+  seconds = focusMinutes * 60;
+  countdownStarted = false;
+
+  document.getElementById("timerLabel").textContent = "Focus session";
+  displayTime();
+}
+
+function displayTime() {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+
+  document.getElementById("timerDisplay").textContent =
+    String(minutes).padStart(2, "0") + ":" + String(remainingSeconds).padStart(2, "0");
+
+  const label = document.getElementById("timerLabel");
+
+  if (seconds <= 10 && seconds > 0) {
+    label.textContent = (isBreak ? "Break ending in " : "Focus ending in ") + seconds + "s";
+    label.style.color = "#fbbf24";
+  } else {
+    label.textContent = isBreak ? "Break time" : "Focus session";
+    label.style.color = "";
+  }
+}
+
+function startTimer() {
+  if (timerId) return;
+
+  timerId = setInterval(() => {
+    if (seconds > 0) {
+      seconds--;
+
+      if (seconds <= 10 && !countdownStarted) {
+        countdownStarted = true;
+        playCountdownBeep();
+      }
+
+      displayTime();
+    } else {
+      clearInterval(timerId);
+      timerId = null;
+
+      if (isBreak) {
+        playAlarm("break");
+        isBreak = false;
+        seconds = focusMinutes * 60;
+        document.getElementById("timerLabel").textContent = "Focus session";
+        alert("Break finished. Start your next focus block.");
+      } else {
+        playAlarm("focus");
+        isBreak = true;
+        seconds = breakMinutes * 60;
+        document.getElementById("timerLabel").textContent = "Break time";
+        alert("Focus session complete. Take your break.");
+      }
+
+      countdownStarted = false;
+      displayTime();
+    }
+  }, 1000);
+}
+
+function pauseTimer() {
+  clearInterval(timerId);
+  timerId = null;
+}
+
+function resetTimer() {
+  clearInterval(timerId);
+  timerId = null;
+  isBreak = false;
+  seconds = focusMinutes * 60;
+  countdownStarted = false;
+  document.getElementById("timerLabel").textContent = "Focus session";
+  displayTime();
+}
+let alarmAudioContext;
+
+function playTone(frequency, startTime, duration, volume = 0.12) {
+  const oscillator = alarmAudioContext.createOscillator();
+  const gain = alarmAudioContext.createGain();
+
+  oscillator.type = "sine";
+  oscillator.frequency.value = frequency;
+
+  gain.gain.setValueAtTime(0, startTime);
+  gain.gain.linearRampToValueAtTime(volume, startTime + 0.03);
+  gain.gain.linearRampToValueAtTime(0, startTime + duration);
+
+  oscillator.connect(gain);
+  gain.connect(alarmAudioContext.destination);
+
+  oscillator.start(startTime);
+  oscillator.stop(startTime + duration);
+}
+
+function playCountdownBeep() {
+  alarmAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+  const now = alarmAudioContext.currentTime;
+
+  playTone(880, now, 0.12, 0.07);
+}
+
+function playAlarm(type) {
+  if (!alarmAudioContext) {
+    alarmAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+  }
+
+  const now = alarmAudioContext.currentTime;
+
+  if (type === "focus") {
+    playTone(660, now, 0.25);
+    playTone(880, now + 0.30, 0.25);
+    playTone(1100, now + 0.60, 0.35);
+  } else {
+    playTone(520, now, 0.25);
+    playTone(420, now + 0.30, 0.35);
+  }
+}
+
+let audioContext;
+let brownNoiseNode;
+let gainNode;
+let isPlaying = false;
+
+function toggleBrownNoise() {
+  if (isPlaying) {
+    stopSound();
+    return;
+  }
+
+  audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  const bufferSize = 2 * audioContext.sampleRate;
+  const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+  const data = buffer.getChannelData(0);
+
+  let lastOutput = 0;
+  for (let i = 0; i < bufferSize; i++) {
+    const whiteNoise = Math.random() * 2 - 1;
+    lastOutput = (lastOutput + 0.02 * whiteNoise) / 1.02;
+    data[i] = lastOutput * 3.5;
+  }
+
+  brownNoiseNode = audioContext.createBufferSource();
+  brownNoiseNode.buffer = buffer;
+  brownNoiseNode.loop = true;
+
+  gainNode = audioContext.createGain();
+  gainNode.gain.value = document.getElementById("volume").value / 100 * 0.12;
+
+  const lowPassFilter = audioContext.createBiquadFilter();
+lowPassFilter.type = "lowpass";
+lowPassFilter.frequency.value = 850;
+lowPassFilter.Q.value = 0.6;
+
+const highPassFilter = audioContext.createBiquadFilter();
+highPassFilter.type = "highpass";
+highPassFilter.frequency.value = 45;
+
+brownNoiseNode.connect(highPassFilter);
+highPassFilter.connect(lowPassFilter);
+lowPassFilter.connect(gainNode);
+gainNode.connect(audioContext.destination);
+brownNoiseNode.start();
+
+  isPlaying = true;
+  document.getElementById("brownButton").textContent = "Pause brown noise";
+  document.getElementById("brownButton").classList.add("active");
+}
+
+function stopSound() {
+  if (brownNoiseNode) {
+    brownNoiseNode.stop();
+    brownNoiseNode.disconnect();
+    brownNoiseNode = null;
+  }
+
+  if (audioContext) {
+    audioContext.close();
+    audioContext = null;
+  }
+
+  isPlaying = false;
+  document.getElementById("brownButton").textContent = "Play brown noise";
+  document.getElementById("brownButton").classList.remove("active");
+}
+
+function changeVolume(value) {
+  if (gainNode) {
+    gainNode.gain.value = value / 100 * 0.35;
+  }
+}
+
+renderTabs();
+renderTasks();
+updateStats();
+displayTime();
+</script>
+</body>
+</html>
